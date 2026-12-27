@@ -25,7 +25,6 @@ export interface SkillCategory {
   id: string;
   title: string;
   subtitle: string;
-  accent: 'cyan' | 'emerald';
   skills: {
     name: string;
     detail?: string;
@@ -88,9 +87,9 @@ export const portfolioData = {
     resumeUrl: `${import.meta.env.BASE_URL}PrashikGondane_Resume.pdf`,
     availability: 'Open to Generative AI & Backend AI Roles',
     headline:
-      'Designing reliable autonomous agents, structured RAG pipelines, and scalable AI backends.',
+      'Generative AI Engineer building autonomous agents & RAG systems.',
     summary:
-      'Generative AI Engineer with a B.Tech in Information Technology and hands-on experience building autonomous agentic workflows and RAG applications. Proficient in Python, LangGraph, LangChain, FastAPI, and n8n, with practical experience integrating LLMs, vector databases, and structured outputs into production-ready tools. Focused on designing reliable, scalable AI pipelines and automating complex workflows from prototype to deployment.',
+      'Generative AI Engineer with a B.Tech in Information Technology and hands-on experience building autonomous agentic workflows and RAG applications. I work primarily with Python, LangGraph, LangChain, FastAPI, and n8n—integrating LLMs, vector stores, and Pydantic-validated outputs into reliable, maintainable backend pipelines.',
     languages: ['Marathi', 'English', 'Hindi'],
     hobbies: ['Cricket', 'Swimming'],
     publicReposCount: 17,
@@ -172,32 +171,30 @@ export const portfolioData = {
 
   skillCategories: [
     {
-      id: 'ai-automation',
-      title: 'AI & Automation',
-      subtitle: 'Agent orchestration, retrieval pipelines & API serving',
-      accent: 'cyan',
+      id: 'ai-agents',
+      title: 'AI & Agents',
+      subtitle: 'Orchestration, retrieval pipelines & API serving',
       skills: [
         { name: 'LangChain', detail: 'LCEL, Runnables, Parsers' },
         { name: 'LangGraph', detail: 'Stateful Graphs, HITL, Memory' },
         { name: 'Retrieval-Augmented Generation (RAG)', detail: 'FAISS, Chunking' },
-        { name: 'Large Language Models (LLMs)', detail: 'Gemini, OpenAI, HF' },
+        { name: 'Large Language Models (LLMs)', detail: 'Gemini, OpenAI, Hugging Face' },
         { name: 'Prompt Engineering', detail: 'Structured Outputs, Pydantic' },
         { name: 'n8n', detail: 'Workflow Automation' },
         { name: 'FastAPI', detail: 'Async REST APIs, JWT' },
       ],
     },
     {
-      id: 'languages-tools',
-      title: 'Languages & Tools',
-      subtitle: 'Core engineering stack, observability & web foundations',
-      accent: 'emerald',
+      id: 'languages-infra',
+      title: 'Languages & Infra',
+      subtitle: 'Core engineering stack, observability & persistence',
       skills: [
         { name: 'Python', detail: 'Primary AI & Backend' },
         { name: 'C', detail: 'Systems & Fundamentals' },
         { name: 'Git & GitHub', detail: 'Version Control' },
         { name: 'VS Code', detail: 'IDE & Debugging' },
         { name: 'LangSmith', detail: 'Tracing & Evaluation' },
-        { name: 'TypeScript & React.js', detail: 'Full-Stack UI' },
+        { name: 'TypeScript & React.js', detail: 'Frontend Interfaces' },
         { name: 'PostgreSQL & SQLite', detail: 'Persistence & Checkpoints' },
       ],
     },

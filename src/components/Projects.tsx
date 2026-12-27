@@ -1,14 +1,6 @@
-import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowUpRight,
-  FolderGit2,
-  Github,
-  Layers,
-  Star,
-  Sparkles,
-} from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { portfolioData, type ProjectCategory } from '../data/portfolio';
+import { Magnetic, MaskedReveal, Tilt3D } from './motion/MotionPrimitives';
 
 const categories: ProjectCategory[] = [
   'All',
@@ -19,8 +11,11 @@ const categories: ProjectCategory[] = [
 ];
 
 export function Projects() {
+  const { projects, pipelineDemos, profile } = portfolioData;
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
-  const { projects, profile } = portfolioData;
+  const [activePipelineId, setActivePipelineId] = useState(
+    pipelineDemos[0].id
+  );
 
   const categoryCounts = useMemo(() => {
     const counts: Record<ProjectCategory, number> = {
@@ -30,8 +25,8 @@ export function Projects() {
       'Full-Stack / Web': 0,
       'ML / Data': 0,
     };
-    for (const p of projects) {
-      counts[p.category] += 1;
+    for (const project of projects) {
+      counts[project.category] += 1;
     }
     return counts;
   }, [projects]);
@@ -41,201 +36,240 @@ export function Projects() {
     return projects.filter((p) => p.category === activeCategory);
   }, [activeCategory, projects]);
 
+  const activePipeline =
+    pipelineDemos.find((p) => p.id === activePipelineId) ?? pipelineDemos[0];
+
   return (
-    <section id="projects" className="py-16 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-cyan)]">
-              03 // Selected Builds
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Featured Projects &amp; GitHub Repos
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-              Combining flagship Generative AI systems from my resume with live open-source repositories pulled directly from{' '}
+    <section
+      id="work"
+      className="border-t border-[rgba(242,240,235,0.08)] py-20 sm:py-28"
+    >
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        {/* Section Header */}
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-6">
+            <MaskedReveal>
+              <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#D96B27]">
+                01 // Selected Work
+              </span>
+            </MaskedReveal>
+            <MaskedReveal delay={0.06} className="mt-3">
+              <h2 className="font-display text-3xl font-semibold text-[#F2F0EB] sm:text-4xl">
+                Projects &amp; Engineering Systems
+              </h2>
+            </MaskedReveal>
+          </div>
+
+          <div className="lg:col-span-6">
+            <p className="max-w-lg text-sm leading-relaxed text-[#8E8B82] sm:text-base">
+              Production AI pipelines, FastAPI backends, and open-source
+              repositories from{' '}
               <a
                 href={profile.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono text-xs text-[var(--accent-cyan)] hover:underline"
+                className="border-b border-[rgba(242,240,235,0.22)] text-[#F2F0EB] transition-colors hover:border-[#D96B27] hover:text-[#D96B27]"
               >
                 github.com/{profile.githubHandle}
               </a>
               .
             </p>
           </div>
-
-          {/* Category Filters */}
-          <div
-            role="tablist"
-            aria-label="Filter projects by category"
-            className="flex flex-wrap gap-2"
-          >
-            {categories.map((cat) => {
-              const active = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
-                    active
-                      ? 'border-[var(--border-strong)] bg-[var(--accent-glow)] text-[var(--accent-cyan)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span>{cat}</span>
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
-                      active
-                        ? 'bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)]'
-                        : 'bg-[var(--bg-secondary)] text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {categoryCounts[cat]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Projects Grid */}
-        <motion.div
-          layout
-          className="mt-10 grid gap-6 md:grid-cols-2"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <motion.article
-                key={project.id}
-                layout
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 0.25 }}
-                className={`surface-glass surface-glass-hover flex flex-col justify-between rounded-2xl p-6 sm:p-7 ${
-                  project.featured ? 'ring-1 ring-cyan-500/25' : ''
-                }`}
-              >
-                <div>
-                  {/* Top Metadata Row */}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      {project.featured ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/35 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--accent-cyan)]">
-                          <Sparkles className="h-3 w-3" />
-                          Featured
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-muted)]">
-                          <FolderGit2 className="h-3 w-3" />
-                          Repo
-                        </span>
-                      )}
-                      <span className="rounded-full border border-[var(--border-subtle)] px-2.5 py-1 font-mono text-[11px] text-[var(--accent-emerald)]">
-                        {project.category}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-3 font-mono text-[11px] text-[var(--text-muted)]">
-                      <span>{project.updatedAt}</span>
-                      {project.stars > 0 && (
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="h-3 w-3 text-amber-400" />
-                          {project.stars}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Title & Description */}
-                  <h3 className="mt-4 font-display text-xl font-bold tracking-tight text-[var(--text-primary)]">
-                    {project.title}
+        {/* Interactive 3D System Architecture Preview */}
+        <div className="mt-12">
+          <Tilt3D maxTilt={2.5}>
+            <div className="border border-[rgba(242,240,235,0.08)] bg-[#161614] p-6 sm:p-8">
+              <div className="flex flex-col justify-between gap-4 border-b border-[rgba(242,240,235,0.08)] pb-5 sm:flex-row sm:items-center">
+                <div style={{ transform: 'translateZ(14px)' }}>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8E8B82]">
+                    System Architecture Breakdown
+                  </span>
+                  <h3 className="mt-1 font-display text-xl font-semibold text-[#F2F0EB]">
+                    {activePipeline.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {project.description}
-                  </p>
-
-                  {/* Architecture / Key Highlights */}
-                  <ul className="mt-4 space-y-1.5 border-t border-[var(--border-subtle)] pt-4">
-                    {project.highlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2 text-xs leading-relaxed text-[var(--text-secondary)]"
-                      >
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-cyan)]" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
 
-                {/* Tech Stack & Links */}
-                <div className="mt-6 pt-4 border-t border-[var(--border-subtle)]">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.techStack.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-secondary)]"
+                <div
+                  role="tablist"
+                  aria-label="Select architecture pipeline"
+                  className="flex flex-wrap gap-4"
+                >
+                  {pipelineDemos.map((demo) => {
+                    const active = demo.id === activePipeline.id;
+                    return (
+                      <button
+                        key={demo.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setActivePipelineId(demo.id)}
+                        className={`border-b pb-1 font-mono text-xs uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                          active
+                            ? 'border-[#D96B27] text-[#F2F0EB]'
+                            : 'border-transparent text-[#8E8B82] hover:text-[#F2F0EB]'
+                        }`}
                       >
-                        {tech}
+                        {demo.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#8E8B82]">
+                {activePipeline.summary}
+              </p>
+
+              <div
+                className="mt-6 grid gap-px bg-[rgba(242,240,235,0.08)] sm:grid-cols-2 lg:grid-cols-4"
+                style={{ transform: 'translateZ(18px)' }}
+              >
+                {activePipeline.nodes.map((node) => (
+                  <div key={node.step} className="bg-[#0D0D0D] p-4 sm:p-5">
+                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em]">
+                      <span className="text-[#D96B27]">{node.step}</span>
+                      <span className="text-[#67645C]">{node.status}</span>
+                    </div>
+                    <div className="mt-3 font-display text-sm font-semibold text-[#F2F0EB]">
+                      {node.name}
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#8E8B82]">
+                      {node.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 flex items-center justify-between font-mono text-xs text-[#67645C]">
+                <span>repo: {activePipeline.repoName}</span>
+                <Magnetic strength={0.2}>
+                  <a
+                    href={activePipeline.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="uppercase tracking-[0.12em] text-[#F2F0EB] transition-colors hover:text-[#D96B27]"
+                  >
+                    Inspect Source ↗
+                  </a>
+                </Magnetic>
+              </div>
+            </div>
+          </Tilt3D>
+        </div>
+
+        {/* Category Filter Tabs */}
+        <div
+          role="tablist"
+          aria-label="Filter projects by category"
+          className="mt-14 flex flex-wrap gap-x-7 gap-y-3 border-b border-[rgba(242,240,235,0.08)] pb-4"
+        >
+          {categories.map((category) => {
+            const active = activeCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveCategory(category)}
+                className={`inline-flex items-baseline gap-2 border-b pb-1 font-mono text-xs uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+                  active
+                    ? 'border-[#D96B27] text-[#F2F0EB]'
+                    : 'border-transparent text-[#8E8B82] hover:text-[#F2F0EB]'
+                }`}
+              >
+                <span>{category}</span>
+                <span className="text-[10px] text-[#67645C]">
+                  ({String(categoryCounts[category]).padStart(2, '0')})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Vertical Editorial Index */}
+        <div className="divide-y divide-[rgba(242,240,235,0.08)] border-b border-[rgba(242,240,235,0.08)]">
+          {filteredProjects.map((project, index) => {
+            const indexLabel = String(index + 1).padStart(2, '0');
+            return (
+              <Tilt3D key={project.id} maxTilt={2.8}>
+                <article className="group grid gap-6 px-2 py-9 transition-colors duration-200 hover:bg-[#161614] sm:px-5 lg:grid-cols-12 lg:gap-8 lg:py-11">
+                  {/* Left: Number, Meta, Title */}
+                  <div
+                    className="lg:col-span-4"
+                    style={{ transform: 'translateZ(16px)' }}
+                  >
+                    <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em]">
+                      <span
+                        className={
+                          project.featured
+                            ? 'text-[#D96B27]'
+                            : 'text-[#8E8B82]'
+                        }
+                      >
+                        {indexLabel}
                       </span>
-                    ))}
+                      <span className="text-[#67645C]">/</span>
+                      <span className="text-[#8E8B82]">{project.category}</span>
+                      <span className="text-[#67645C]">·</span>
+                      <span className="text-[#67645C]">{project.updatedAt}</span>
+                    </div>
+
+                    <h3 className="mt-3 font-display text-2xl font-semibold leading-tight text-[#F2F0EB] transition-colors group-hover:text-[#D96B27]">
+                      {project.title}
+                    </h3>
+
+                    <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#67645C]">
+                      {project.sourceLabel} · {project.language}
+                    </div>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
-                      <Layers className="h-3.5 w-3.5" />
-                      {project.language}
-                    </span>
+                  {/* Middle: Engineering Description & Highlights */}
+                  <div className="lg:col-span-5">
+                    <p className="text-sm leading-relaxed text-[#8E8B82] sm:text-[15px]">
+                      {project.description}
+                    </p>
 
-                    <div className="flex items-center gap-2.5">
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--accent-glow)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-cyan)] transition-all hover:brightness-110"
+                    <ul className="mt-4 space-y-1.5">
+                      {project.highlights.map((highlight) => (
+                        <li
+                          key={highlight}
+                          className="flex items-start gap-2.5 text-xs leading-relaxed text-[#8E8B82]"
                         >
-                          <span>Live Demo</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      )}
+                          <span className="font-mono text-[#D96B27]">—</span>
+                          <span>{highlight}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Right: Monospace Stack & Link */}
+                  <div
+                    className="flex flex-col justify-between gap-5 lg:col-span-3 lg:items-end lg:text-right"
+                    style={{ transform: 'translateZ(14px)' }}
+                  >
+                    <div className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.1em] text-[#8E8B82]">
+                      {project.techStack.join(' · ')}
+                    </div>
+
+                    <Magnetic strength={0.2}>
                       <a
                         href={project.repoUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-cyan)]"
+                        className="inline-flex items-center gap-1.5 border-b border-[rgba(242,240,235,0.18)] pb-1 font-mono text-xs uppercase tracking-[0.12em] text-[#F2F0EB] transition-colors hover:border-[#D96B27] hover:text-[#D96B27]"
                       >
-                        <Github className="h-3.5 w-3.5" />
-                        <span>Source Code</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        <span>Repository</span>
+                        <span aria-hidden="true">↗</span>
                       </a>
-                    </div>
+                    </Magnetic>
                   </div>
-                </div>
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* GitHub Archive CTA */}
-        <div className="mt-10 flex justify-center">
-          <a
-            href={`${profile.githubUrl}?tab=repositories`}
-            target="_blank"
-            rel="noreferrer"
-            className="surface-glass surface-glass-hover inline-flex items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-cyan)]"
-          >
-            <Github className="h-4 w-4 text-[var(--accent-cyan)]" />
-            <span>Explore all {profile.publicReposCount} repositories on GitHub</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
+                </article>
+              </Tilt3D>
+            );
+          })}
         </div>
       </div>
     </section>

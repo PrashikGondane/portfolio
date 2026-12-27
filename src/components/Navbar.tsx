@@ -1,125 +1,101 @@
-import { useState, useEffect } from 'react';
-import { Download, Menu, Moon, Sun, X, Terminal } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
-
-interface NavbarProps {
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
-}
+import { Magnetic } from './motion/MotionPrimitives';
 
 const navLinks = [
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
+  { label: 'Work', href: '#work' },
   { label: 'Experience', href: '#experience' },
+  { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar({ theme, onToggleTheme }: NavbarProps) {
+export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'border-b border-[var(--border-subtle)] backdrop-blur-xl shadow-sm'
-          : 'border-b border-transparent'
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled ? 'bg-[#0D0D0D]/88 backdrop-blur-md' : 'bg-transparent'
       }`}
-      style={{
-        backgroundColor: scrolled ? 'var(--nav-bg)' : 'transparent',
-      }}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <a
           href="#top"
-          className="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-[var(--text-primary)]"
+          className="font-display text-sm font-semibold tracking-tight text-[#F2F0EB] transition-colors hover:text-[#D96B27] sm:text-base"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--accent-glow)] text-[var(--accent-cyan)] transition-transform duration-200 group-hover:scale-105">
-            <Terminal className="h-4 w-4" />
-          </span>
-          <span className="font-display text-base font-bold tracking-tight">
-            Prashik<span className="text-[var(--accent-cyan)]">.ai</span>
-          </span>
+          {portfolioData.profile.name}
         </a>
 
-        {/* Desktop Nav */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-8 md:flex"
+        >
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="rounded-lg px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-glow)] hover:text-[var(--text-primary)]"
+              className="text-sm text-[#8E8B82] transition-colors hover:text-[#F2F0EB]"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--accent-cyan)] cursor-pointer"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-
-          <a
-            href={portfolioData.profile.resumeUrl}
-            download="PrashikGondane_Resume.pdf"
-            className="hidden items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--accent-glow)] px-3.5 py-2 text-xs font-semibold tracking-wide text-[var(--accent-cyan)] transition-all hover:brightness-110 sm:inline-flex"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>Resume</span>
-          </a>
+        <div className="flex items-center gap-4">
+          <Magnetic strength={0.22} className="hidden md:inline-block">
+            <a
+              href={portfolioData.profile.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.12em] text-[#F2F0EB] transition-colors hover:text-[#D96B27]"
+            >
+              <span>Resume</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </Magnetic>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] md:hidden cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center text-[#F2F0EB] md:hidden cursor-pointer"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
-        <div
-          className="border-b border-[var(--border-subtle)] px-4 pb-5 pt-2 backdrop-blur-xl md:hidden"
-          style={{ backgroundColor: 'var(--bg-secondary)' }}
-        >
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+        <div className="border-t border-[rgba(242,240,235,0.08)] bg-[#0D0D0D] px-5 pb-6 pt-3 md:hidden">
+          <nav aria-label="Mobile navigation" className="flex flex-col">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--accent-glow)] hover:text-[var(--text-primary)]"
+                className="border-b border-[rgba(242,240,235,0.08)] py-3 text-sm text-[#8E8B82] transition-colors hover:text-[#F2F0EB]"
               >
                 {link.label}
               </a>
             ))}
             <a
               href={portfolioData.profile.resumeUrl}
-              download="PrashikGondane_Resume.pdf"
+              target="_blank"
+              rel="noreferrer"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--accent-glow)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-cyan)]"
+              className="pt-4 font-mono text-xs uppercase tracking-[0.12em] text-[#D96B27]"
             >
-              <Download className="h-4 w-4" />
-              <span>Download Resume</span>
+              Resume ↗
             </a>
           </nav>
         </div>
